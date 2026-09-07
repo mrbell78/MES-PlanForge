@@ -33,7 +33,13 @@ Order  "SO-41872"
 
 **Working window** — a concrete interval during which a machine is staffed and available, derived from its shift pattern minus breaks and closures.
 
-**Changeover matrix** — a lookup of `(previous item, next item) → minutes`. The cost of switching a machine from producing one item to another. Asymmetric: A→B need not equal B→A.
+**Changeover matrix** — a lookup of `(machine group, previous item, next item) → seconds`. The cost of switching a machine from producing one item to another.
+
+Asymmetric: A→B need not equal B→A. Emptying a machine of white and filling it with black is one operation; going the other way is a scrubbing job, because one speck of black ruins the white.
+
+Keyed by machine group as well as the pair, because the same switch costs differently on different equipment: A→B in a furnace involves a cool-down and reheat, while A→B on a coating line is a wipe. The scheduler choosing between candidate machines under R10 needs the cost that applies to the group it is considering, so a single figure per pair cannot serve.
+
+Absence of a row does **not** mean zero. It means the switch has not been measured. Treating it as free would silently make sequencing costless, which is the exact effect R8 exists to prevent.
 
 ### The output
 
@@ -99,7 +105,7 @@ Real preferences, negotiable in principle, enforced by default.
 
 R7 is deliberate: a scheduler that refuses to answer when a deadline is unreachable is useless. Schedule it, then show it is late.
 
-R8 is what makes sequencing a real optimisation problem. Because changeover cost depends on the pair, the order in which jobs run changes total available capacity.
+R8 is what makes sequencing a real optimisation problem. Because changeover cost depends on the pair and on the equipment, the order in which jobs run changes total available capacity. Three jobs in white, black, white order pay for two changeovers including the expensive direction; the same three as white, white, black pay for one cheap one.
 
 R9 is what stops the puzzle being trivial. A cooldown blocks the *next step* while leaving the *machine* free — a good scheduler fills that gap with unrelated work.
 
